@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Valentine Surprise</title> 
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet" />
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { 
+  background:#ffd6e8; /* PINK awal */
+  display:flex; 
+  justify-content:center; 
+  align-items:center; 
+  height:100vh; 
+  overflow:hidden; 
+  font-family:'Press Start 2P', cursive; 
+  position:relative; 
+}
+
+.container { 
+  width:95%; max-width:1000px; 
+  background:white; 
+  padding:20px; 
+  border:12px solid #7ec8e3; 
+  text-align:center; 
+  position:relative; 
+}
+
+.screen { display:none; }
+.active { display:block; }
+
+.btn { 
+  margin-top:20px; padding:12px 20px; 
+  background:#d62828; color:white; border:none; cursor:pointer; box-shadow:4px 4px 0 #000; 
+}
+
+/* READY TEXT */
+#readyText { 
+  position:absolute; 
+  top:150px; 
+  width:100%; 
+  text-align:center; 
+  font-size:28px; 
+  color:#d62828; 
+  font-family:'Press Start 2P', cursive; 
+  animation: windMove 5s linear infinite; 
+  pointer-events:none; 
+}
+
+@keyframes windMove {0%{transform:translateX(-50px);}50%{transform:translateX(50px);}100%{transform:translateX(-50px);}}
+
+/* MAIL */ 
+.mail-container { display:flex; justify-content:center; gap:30px; margin-top:40px; flex-wrap:wrap; } 
+.mail { width:180px; height:160px; background:#ffccd5; border:4px solid #7ec8e3; position:relative; cursor:pointer; box-shadow:6px 6px 0 #000; transition:0.3s; } 
+.mail:hover { transform:translateY(-10px); } 
+.mail:before { content:""; position:absolute; top:0; left:0; right:0; height:40px; background:#7ec8e3; border-bottom:4px solid #000; } 
+.mail-number { position:absolute; top:8px; left:10px; font-size:14px; } 
+.mail-label { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); font-size:12px; }
+
+/* LETTER */ 
+.letter-wrapper { display:flex; justify-content:center; align-items:flex-start; margin-top:30px; gap:20px; } 
+.paper { background:#fffdf5; width:450px; height:400px; padding:30px; box-shadow:10px 10px 0 #000; font-family:'Dancing Script', cursive; font-size:16px; line-height:1.5; text-align:left; border:1px solid #ccc; } 
+.letter-photo img { width:200px; box-shadow:8px 8px 0 #000; }
+
+/* MEMORY */ 
+.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:15px; margin-top:30px; } 
+.gallery img { width:100%; box-shadow:6px 6px 0 #000; }
+
+/* ARCADE */ 
+.controls { margin-top:15px; display:flex; justify-content:center; gap:20px; flex-wrap:wrap; } 
+.ctrl { background:#7ec8e3; color:white; border:none; padding:15px; font-size:18px; box-shadow:4px 4px 0 #000; }
+
+/* POPUP */ 
+#valentinePopup { 
+  position:absolute; top:50%; left:50%; 
+  transform:translate(-50%,-50%); 
+  background:white; padding:30px; 
+  box-shadow:8px 8px 0 #000; 
+  z-index:999; display:none; 
+  text-align:center; 
+} 
+#valentinePopup button { 
+  margin:10px; padding:10px 20px; background:#d62828; color:white; border:none; cursor:pointer; box-shadow:4px 4px 0 #000; 
+}
+
+/* PHOTO RAIN (baru setelah klik YES) */
+#photoRain {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  pointer-events:none;
+  overflow:hidden;
+  background:white; /* putih */
+  z-index:0;
+}
+.rainPhoto {
+  position:absolute;
+  width:60px;
+  height:60px;
+  object-fit:cover;
+  top:-80px;
+  opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+<div id="photoRain" style="display:none;"></div> <!-- hidden awal -->
+
+<div class="container">
+
+<!-- START -->
+<div class="screen active" id="start">
+  <h2>VALENTINE SURPRISE</h2>
+  <div id="readyText">ARE YOU READY?</div>
+  <button class="btn" onclick="go('menu'); removeStartExtras()">START</button>
+</div>
+
+<!-- MENU -->
+<div class="screen" id="menu">
+  <h3>Open in Order 💌</h3>
+  <div class="mail-container">
+    <div class="mail" onclick="openLetter()"><div class="mail-number">1</div><div class="mail-label">Letter</div></div>
+    <div class="mail" onclick="go('memory')"><div class="mail-number">2</div><div class="mail-label">Memories</div></div>
+    <div class="mail" onclick="startArcade()"><div class="mail-number">3</div><div class="mail-label">Final Game</div></div>
+  </div>
+</div>
+
+<!-- LETTER -->
+<div class="screen" id="letter">
+  <div class="letter-wrapper">
+    <div class="paper"><div id="typedText"></div></div>
+    <div class="letter-photo"><img src="ch.jpeg"/></div>
+  </div>
+  <button class="btn" onclick="go('menu')">BACK</button>
+</div>
+
+<!-- MEMORY -->
+<div class="screen" id="memory">
+  <h3>Our Memories 📸</h3>
+  <div class="gallery">
+    <img src="4.jpeg"/><img src="5.jpeg"/><img src="6.jpeg"/><img src="7.jpeg"/>
+  </div>
+  <button class="btn" onclick="go('menu')">BACK</button>
+</div>
+
+<!-- ARCADE -->
+<div class="screen" id="arcade">
+  <h3>Final Level 🎮</h3>
+  <div style="font-size:10px;">HP: <span id="hp">100</span></div>
+  <canvas id="gameCanvas" width="700" height="350"></canvas>
+  <div class="controls">
+    <button class="ctrl" onclick="moveUp()">⬆️</button>
+    <button class="ctrl" onclick="shoot()">💘</button>
+    <button class="ctrl" onclick="moveDown()">⬇️</button>
+  </div>
+</div>
+
+<!-- VALENTINE POPUP -->
+<div id="valentinePopup">
+  <h3>Will You Be My Valentine? 💖</h3>
+  <button id="yesBtn">YES</button>
+  <button id="noBtn">NO</button>
+</div>
+
+</div>
+
+<script>
+// NAVIGATION
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function removeStartExtras(){
+  const ready=document.getElementById("readyText");
+  if(ready) ready.remove();
+}
+
+// LETTER TYPEWRITER
+const message=` Happy Valentine's Day. I’m so glad I got to meet you, and thank you for giving me a second chance to get to know you. I want you to know that you keep me going even when things get hard, and that inspires me so much. Thank you for being so understanding and for always being your wonderful self. I hope this message brings a smile to your day, because you truly deserve it. But most of all, you deserve the very best, today and every day. Happy Valentine's Day Jane!!! 💗`;
+let i=0;
+function typeWriter(){
+  const typedDiv=document.getElementById("typedText");
+  if(i<message.length){ typedDiv.innerHTML+=message.charAt(i); i++; setTimeout(typeWriter,40);}
+}
+function openLetter(){ go("letter"); const typedDiv=document.getElementById("typedText"); typedDiv.innerHTML=""; i=0; typeWriter(); }
+
+// ARCADE
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+let player={x:50,y:250,width:50,height:50,hp:100};
+let monster={x:650,y:50,width:60,height:60,hp:100}; // untuk testing HP lebih kecil
+let bullets=[];
+let monsterDir=1;
+
+let playerImg=new Image(); playerImg.src="j.jpeg";
+let monsterImg=new Image(); monsterImg.src="g.jpeg";
+let bgImg=new Image(); bgImg.src="res.jpeg";
+
+const battleMusic=new Audio("waw.mp3"); battleMusic.loop=true;
+const shootSound=new Audio("shoot.mp3");
+const hitSound=new Audio("hit.mp3");
+const levelClear=new Audio("levelclear.mp3");
+
+let arcadeRunning=false;
+
+function startArcade(){
+  go("arcade");
+  player.hp=100; monster.hp=100; bullets=[];
+  document.getElementById("hp").innerText=player.hp;
+  arcadeRunning=true;
+  battleMusic.currentTime=0; battleMusic.play();
+  requestAnimationFrame(update);
+}
+
+function update(){
+  if(!arcadeRunning) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(bgImg.complete) ctx.drawImage(bgImg,0,0,canvas.width,canvas.height);
+  ctx.drawImage(playerImg,player.x,player.y,player.width,player.height);
+  ctx.drawImage(monsterImg,monster.x,monster.y,monster.width,monster.height);
+
+  monster.x -= 0.5;
+  monster.y += monsterDir*2;
+  if(monster.y <= 20) monsterDir = 1;
+  if(monster.y >= canvas.height - monster.height - 20) monsterDir = -1;
+
+  for(let j=bullets.length-1; j>=0; j--){
+    let b = bullets[j];
+    b.x += 50;
+    ctx.font = "30px Arial";
+    ctx.fillText("💘", b.x, b.y+25);
+
+    // FIX COLLISION: bullet 20x20
+    if(b.x < monster.x + monster.width &&
+       b.x + 20 > monster.x &&
+       b.y < monster.y + monster.height &&
+       b.y + 20 > monster.y){
+        monster.hp -= 10;
+        document.getElementById("hp").innerText = monster.hp;
+        hitSound.currentTime=0; hitSound.play();
+        bullets.splice(j,1);
+    }
+  }
+
+  if(monster.hp <= 0){
+    monster.hp=0;
+    arcadeRunning=false;
+    battleMusic.pause();
+    levelClear.play();
+    document.getElementById("valentinePopup").style.display="block";
+    return;
+  }
+
+  requestAnimationFrame(update);
+}
+
+function moveUp(){player.y=Math.max(0,player.y-20);}
+function moveDown(){player.y=Math.min(canvas.height-player.height,player.y+20);}
+function shoot(){bullets.push({x:player.x+40, y:player.y+25}); shootSound.currentTime=0; shootSound.play();}
+document.addEventListener("keydown",(e)=>{ if(e.key===" ") shoot(); });
+
+// VALENTINE POPUP
+const popup=document.getElementById("valentinePopup");
+const yesBtn=document.getElementById("yesBtn");
+const photos=["sn2.jpeg"];
+yesBtn.addEventListener("click",()=>{
+  popup.style.display="none";
+  document.querySelector(".container").style.display="none";
+
+  // tampilkan layer photoRain + ubah background putih
+  document.getElementById("photoRain").style.display="block";
+  document.body.style.background="white";
+
+  startCinematicDrop();
+});
+
+document.getElementById("noBtn").addEventListener("mouseenter",()=>{
+  let btn=document.getElementById("noBtn");
+  btn.style.position="absolute";
+  btn.style.left=Math.random()*(window.innerWidth-100)+"px";
+  btn.style.top=Math.random()*(window.innerHeight-50)+"px";
+});
+
+function startCinematicDrop(){
+  let index=0;
+  function drop(){
+    if(index>=photos.length){ setTimeout(showMissionComplete,800); return; }
+    const img=document.createElement("img");
+    img.src=photos[index];
+    img.style.position="fixed";
+    img.style.top="-100%";
+    img.style.left="0";
+    img.style.width="100vw";
+    img.style.height="100vh";
+    img.style.objectFit="cover";
+    img.style.zIndex="1500";
+    img.style.transition="top 1.2s ease";
+    document.body.appendChild(img);
+    setTimeout(()=>{ img.style.top="0"; },50);
+    setTimeout(()=>{ index++; drop(); },1400);
+  }
+  drop();
+}
+
+function showMissionComplete(){
+  const box=document.createElement("div");
+  box.style.position="fixed";
+  box.style.top="50%";
+  box.style.left="50%";
+  box.style.transform="translate(-50%,-50%)";
+  box.style.padding="30px";
+  box.style.background="#fff8e8";
+  box.style.border="8px solid #d62828";
+  box.style.boxShadow="10px 10px 0 #000";
+  box.style.textAlign="center";
+  box.style.zIndex="2000";
+  box.style.width="480px";
+  box.style.maxWidth="90%";
+
+  const title=document.createElement("div"); 
+  title.innerHTML="🎮 MISSION COMPLETE 🎮"; 
+  title.style.marginBottom="20px";
+
+  const text=document.createElement("div"); 
+  let msg="Thank you for clicking YES. A new chapter begins now.";
+  let i=0;
+  function typing(){ if(i<msg.length){ text.innerHTML+=msg.charAt(i); i++; setTimeout(typing,35);} }
+  typing();
+
+  box.appendChild(title); 
+  box.appendChild(text); 
+  document.body.appendChild(box);
+}
+
+// PHOTO RAIN
+const photoUrls = ["9.jpeg","4.jpeg","5.jpeg","6.jpeg","7.jpeg"];
+const photoRain = document.getElementById("photoRain");
+let rainPhotos = [];
+
+function createPhoto(){
+  const img = document.createElement("img");
+  img.src = photoUrls[Math.floor(Math.random()*photoUrls.length)];
+  img.className = "rainPhoto";
+  img.style.left = Math.random()*window.innerWidth + "px";
+  img.style.width = 40 + Math.random()*30 + "px";
+  img.style.height = img.style.width;
+  img.speed = 1 + Math.random()*2;
+  img.y = -80;
+  photoRain.appendChild(img);
+  rainPhotos.push(img);
+}
+
+function updateRain(){
+  for(let i=0;i<rainPhotos.length;i++){
+    let p = rainPhotos[i];
+    p.y += p.speed;
+    if(p.y > window.innerHeight){
+      p.y = -80;
+      p.style.left = Math.random()*window.innerWidth + "px";
+    }
+    p.style.top = p.y + "px";
+  }
+  requestAnimationFrame(updateRain);
+}
+
+// generate awal 20 foto
+for(let i=0;i<20;i++) createPhoto();
+updateRain();
+setInterval(createPhoto,2000);
+</script>
+
+</body>
+</html>
